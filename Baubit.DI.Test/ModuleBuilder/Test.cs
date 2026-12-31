@@ -1,4 +1,4 @@
-﻿using FluentResults;
+﻿using Baubit.Traceability;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Baubit.Configuration;
@@ -154,7 +154,7 @@ namespace Baubit.DI.Test.ModuleBuilder
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Empty(result.Value);
+            Assert.Empty(result.Unwrap());
         }
 
         [Fact]
@@ -179,10 +179,10 @@ namespace Baubit.DI.Test.ModuleBuilder
             // For non-null unknown keys, CreateMany succeeds but Build() would fail
             // This test should verify that builders are created, but they would fail on Build()
             Assert.True(result.IsSuccess);
-            Assert.Single(result.Value);
+            Assert.Single(result.Unwrap());
             
             // Verify that building the module fails
-            var buildResult = result.Value.First().Build();
+            var buildResult = result.Unwrap().First().Build();
             Assert.True(buildResult.IsFailed);
             Assert.Contains("Unknown module key", buildResult.Errors[0].Message);
         }
@@ -207,7 +207,7 @@ namespace Baubit.DI.Test.ModuleBuilder
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Equal(2, result.Value.Count());
+            Assert.Equal(2, result.Unwrap().Count());
         }
 
         [Fact]
@@ -227,10 +227,10 @@ namespace Baubit.DI.Test.ModuleBuilder
 
             // Assert - Builder creation succeeds, but Build() would fail
             Assert.True(result.IsSuccess);
-            Assert.Single(result.Value);
+            Assert.Single(result.Unwrap());
             
             // Verify that building the module fails with unknown key
-            var buildResult = result.Value.First().Build();
+            var buildResult = result.Unwrap().First().Build();
             Assert.True(buildResult.IsFailed);
             Assert.Contains("Unknown module key", buildResult.Errors[0].Message);
         }
@@ -258,7 +258,7 @@ namespace Baubit.DI.Test.ModuleBuilder
 
                 // Assert
                 Assert.True(result.IsSuccess);
-                Assert.Single(result.Value);
+                Assert.Single(result.Unwrap());
             }
             finally
             {
@@ -291,7 +291,7 @@ namespace Baubit.DI.Test.ModuleBuilder
 
                 // Assert
                 Assert.True(result.IsSuccess);
-                Assert.Equal(2, result.Value.Count());
+                Assert.Equal(2, result.Unwrap().Count());
             }
             finally
             {
@@ -316,15 +316,15 @@ namespace Baubit.DI.Test.ModuleBuilder
                 .AddInMemoryCollection(configDict)
                 .Build();
 
-            var moduleBuilder = DI.ModuleBuilder.CreateNew(configuration).Value;
+            var moduleBuilder = DI.ModuleBuilder.CreateNew(configuration).Unwrap();
 
             // Act
             var result = moduleBuilder.Build();
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.NotNull(result.Value);
-            Assert.IsType<TestModule>(result.Value);
+            Assert.NotNull(result.Unwrap());
+            Assert.IsType<TestModule>(result.Unwrap());
         }
 
         [Fact]
@@ -339,7 +339,7 @@ namespace Baubit.DI.Test.ModuleBuilder
                 .AddInMemoryCollection(configDict)
                 .Build();
 
-            var moduleBuilder = DI.ModuleBuilder.CreateNew(configuration).Value;
+            var moduleBuilder = DI.ModuleBuilder.CreateNew(configuration).Unwrap();
             moduleBuilder.Build(); // First build disposes the builder
 
             // Act
@@ -381,7 +381,7 @@ namespace Baubit.DI.Test.ModuleBuilder
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Null(result.Value);
+            Assert.Null(result.Unwrap());
         }
 
         [Fact]
@@ -401,7 +401,7 @@ namespace Baubit.DI.Test.ModuleBuilder
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.NotNull(result.Value);
+            Assert.NotNull(result.Unwrap());
         }
 
         #endregion
@@ -420,7 +420,7 @@ namespace Baubit.DI.Test.ModuleBuilder
                 .AddInMemoryCollection(configDict)
                 .Build();
 
-            var moduleBuilder = DI.ModuleBuilder.CreateNew(configuration).Value;
+            var moduleBuilder = DI.ModuleBuilder.CreateNew(configuration).Unwrap();
 
             // Act & Assert (should not throw)
             moduleBuilder.Dispose();
@@ -439,7 +439,7 @@ namespace Baubit.DI.Test.ModuleBuilder
                 .AddInMemoryCollection(configDict)
                 .Build();
 
-            var moduleBuilder = DI.ModuleBuilder.CreateNew(configuration).Value;
+            var moduleBuilder = DI.ModuleBuilder.CreateNew(configuration).Unwrap();
             
             // Build disposes the builder and sets configurationBuilder to null
             moduleBuilder.Build();
@@ -459,14 +459,14 @@ namespace Baubit.DI.Test.ModuleBuilder
             // Arrange
             var configBuilder = Baubit.Configuration.ConfigurationBuilder<TestConfiguration>
                 .CreateNew()
-                .Value;
+                .Unwrap();
 
             // Act
             var result = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg));
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.NotNull(result.Value);
+            Assert.NotNull(result.Unwrap());
         }
 
         [Fact]
@@ -475,10 +475,10 @@ namespace Baubit.DI.Test.ModuleBuilder
             // Arrange
             var configBuilder = Baubit.Configuration.ConfigurationBuilder<TestConfiguration>
                 .CreateNew()
-                .Value;
+                .Unwrap();
 
             var nestedModule = new TestModule(new TestConfiguration(), new List<IModule>());
-            var moduleBuilder = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg)).Value;
+            var moduleBuilder = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg)).Unwrap();
 
             // Act
             var result = moduleBuilder.WithNestedModules(nestedModule);
@@ -493,17 +493,17 @@ namespace Baubit.DI.Test.ModuleBuilder
             // Arrange
             var configBuilder = Baubit.Configuration.ConfigurationBuilder<TestConfiguration>
                 .CreateNew()
-                .Value;
+                .Unwrap();
 
-            var moduleBuilder = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg)).Value;
+            var moduleBuilder = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg)).Unwrap();
 
             // Act
             var result = moduleBuilder.Build();
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.NotNull(result.Value);
-            Assert.IsType<TestModule>(result.Value);
+            Assert.NotNull(result.Unwrap());
+            Assert.IsType<TestModule>(result.Unwrap());
         }
 
         [Fact]
@@ -512,7 +512,7 @@ namespace Baubit.DI.Test.ModuleBuilder
             // Arrange
             var configBuilder = Baubit.Configuration.ConfigurationBuilder<TestConfiguration>
                 .CreateNew()
-                .Value;
+                .Unwrap();
 
             var nestedConfigDict = new Dictionary<string, string?>
             {
@@ -523,7 +523,7 @@ namespace Baubit.DI.Test.ModuleBuilder
                 .AddInMemoryCollection(nestedConfigDict)
                 .Build();
 
-            var moduleBuilder = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg)).Value;
+            var moduleBuilder = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg)).Unwrap();
 
             // Act
             var result = moduleBuilder.WithNestedModulesFrom(nestedConfiguration);
@@ -538,7 +538,7 @@ namespace Baubit.DI.Test.ModuleBuilder
             // Arrange
             var configBuilder = Baubit.Configuration.ConfigurationBuilder<TestConfiguration>
                 .CreateNew()
-                .Value;
+                .Unwrap();
 
             var nestedConfigDict1 = new Dictionary<string, string?>
             {
@@ -553,7 +553,7 @@ namespace Baubit.DI.Test.ModuleBuilder
             var config1 = new MsConfigurationBuilder().AddInMemoryCollection(nestedConfigDict1).Build();
             var config2 = new MsConfigurationBuilder().AddInMemoryCollection(nestedConfigDict2).Build();
 
-            var moduleBuilder = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg)).Value;
+            var moduleBuilder = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg)).Unwrap();
 
             // Act
             var result = moduleBuilder.WithNestedModulesFrom(config1, config2);
@@ -568,14 +568,14 @@ namespace Baubit.DI.Test.ModuleBuilder
             // Arrange
             var configBuilder = Baubit.Configuration.ConfigurationBuilder<TestConfiguration>
                 .CreateNew()
-                .Value;
+                .Unwrap();
 
             var emptyConfigDict = new Dictionary<string, string?>();
             var emptyConfiguration = new MsConfigurationBuilder()
                 .AddInMemoryCollection(emptyConfigDict)
                 .Build();
 
-            var moduleBuilder = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg)).Value;
+            var moduleBuilder = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg)).Unwrap();
 
             // Act
             var result = moduleBuilder.WithNestedModulesFrom(emptyConfiguration);
@@ -590,7 +590,7 @@ namespace Baubit.DI.Test.ModuleBuilder
             // Arrange
             var configBuilder = Baubit.Configuration.ConfigurationBuilder<TestConfiguration>
                 .CreateNew()
-                .Value;
+                .Unwrap();
 
             var invalidConfigDict = new Dictionary<string, string?>
             {
@@ -600,7 +600,7 @@ namespace Baubit.DI.Test.ModuleBuilder
                 .AddInMemoryCollection(invalidConfigDict)
                 .Build();
 
-            var moduleBuilder = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg)).Value;
+            var moduleBuilder = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg)).Unwrap();
 
             // Act & Assert - WithNestedModulesFrom calls Build().ThrowIfFailed() internally
             // which throws when module key is not found
@@ -616,7 +616,7 @@ namespace Baubit.DI.Test.ModuleBuilder
             // Arrange
             var configBuilder = Baubit.Configuration.ConfigurationBuilder<TestConfiguration>
                 .CreateNew()
-                .Value;
+                .Unwrap();
 
             var validConfigDict = new Dictionary<string, string?>
             {
@@ -630,7 +630,7 @@ namespace Baubit.DI.Test.ModuleBuilder
             var validConfig = new MsConfigurationBuilder().AddInMemoryCollection(validConfigDict).Build();
             var invalidConfig = new MsConfigurationBuilder().AddInMemoryCollection(invalidConfigDict).Build();
 
-            var moduleBuilder = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg)).Value;
+            var moduleBuilder = DI.ModuleBuilder<TestModule, TestConfiguration>.CreateNew(configBuilder, cfg => new TestModule(cfg)).Unwrap();
 
             // Act - Pass valid first, then invalid to exercise the loop
             var result = moduleBuilder.WithNestedModulesFrom(validConfig, invalidConfig);

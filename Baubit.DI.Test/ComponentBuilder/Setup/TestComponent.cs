@@ -1,4 +1,4 @@
-﻿using FluentResults;
+﻿using Baubit.Traceability;
 using Baubit.Configuration;
 
 namespace Baubit.DI.Test.ComponentBuilder.Setup

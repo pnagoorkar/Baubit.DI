@@ -59,11 +59,11 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.NotNull(result.Value);
-            Assert.Contains("key", result.Value);
-            Assert.Contains("configuration", result.Value);
-            Assert.Contains("TestValue", result.Value);
-            Assert.Contains("test123", result.Value);
+            Assert.NotNull(result.Unwrap());
+            Assert.Contains("key", result.Unwrap());
+            Assert.Contains("configuration", result.Unwrap());
+            Assert.Contains("TestValue", result.Unwrap());
+            Assert.Contains("test123", result.Unwrap());
         }
 
         [Fact]
@@ -79,7 +79,7 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Contains("\n", result.Value); // Indented JSON contains newlines
+            Assert.Contains("\n", result.Unwrap()); // Indented JSON contains newlines
         }
 
         [Fact]
@@ -94,7 +94,7 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.DoesNotContain("\n", result.Value);
+            Assert.DoesNotContain("\n", result.Unwrap());
         }
 
         [Fact]
@@ -112,9 +112,9 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Contains("modules", result.Value);
-            Assert.Contains("nested", result.Value);
-            Assert.Contains("parent", result.Value);
+            Assert.Contains("modules", result.Unwrap());
+            Assert.Contains("nested", result.Unwrap());
+            Assert.Contains("parent", result.Unwrap());
         }
 
         [Fact]
@@ -130,7 +130,7 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Contains("\"modules\":[]", result.Value);
+            Assert.Contains("\"modules\":[]", result.Unwrap());
         }
 
         #endregion
@@ -149,7 +149,7 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Equal("{\"modules\":[]}", result.Value);
+            Assert.Equal("{\"modules\":[]}", result.Unwrap());
         }
 
         [Fact]
@@ -166,8 +166,8 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Contains("\"modules\":[", result.Value);
-            Assert.Contains("test", result.Value);
+            Assert.Contains("\"modules\":[", result.Unwrap());
+            Assert.Contains("test", result.Unwrap());
         }
 
         [Fact]
@@ -186,8 +186,8 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Contains("first", result.Value);
-            Assert.Contains("second", result.Value);
+            Assert.Contains("first", result.Unwrap());
+            Assert.Contains("second", result.Unwrap());
         }
 
         [Fact]
@@ -204,7 +204,7 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Contains("\n", result.Value);
+            Assert.Contains("\n", result.Unwrap());
         }
 
         [Fact]
@@ -220,7 +220,7 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.DoesNotContain("\n", result.Value);
+            Assert.DoesNotContain("\n", result.Unwrap());
         }
 
         #endregion
@@ -240,7 +240,7 @@ namespace Baubit.DI.Test.ModuleExtensions
             Assert.True(serializeResult.IsSuccess);
 
             // Parse to verify structure
-            using var doc = JsonDocument.Parse(serializeResult.Value);
+            using var doc = JsonDocument.Parse(serializeResult.Unwrap());
             var root = doc.RootElement;
 
             // Assert - Structure is correct with module key
@@ -265,7 +265,7 @@ namespace Baubit.DI.Test.ModuleExtensions
             Assert.True(serializeResult.IsSuccess);
 
             // Parse to verify structure
-            using var doc = JsonDocument.Parse(serializeResult.Value);
+            using var doc = JsonDocument.Parse(serializeResult.Unwrap());
             var root = doc.RootElement;
 
             // Assert - Can be used with ModuleBuilder.CreateMany
@@ -289,7 +289,7 @@ namespace Baubit.DI.Test.ModuleExtensions
             var serializeResult = modules.SerializeAsJsonObject(options);
             Assert.True(serializeResult.IsSuccess);
 
-            var json = serializeResult.Value;
+            var json = serializeResult.Unwrap();
 
             // Parse JSON to verify structure is correct for loading
             using var doc = JsonDocument.Parse(json);
@@ -339,7 +339,7 @@ namespace Baubit.DI.Test.ModuleExtensions
             // Step 2: Serialize module tree to JSON
             var firstSerializeResult = originalModules.SerializeAsJsonObject(options);
             Assert.True(firstSerializeResult.IsSuccess);
-            var firstJson = firstSerializeResult.Value;
+            var firstJson = firstSerializeResult.Unwrap();
 
             // Step 3: Load modules from serialized JSON using ModuleBuilder
             var configBuilder = new MsConfigurationBuilder();
@@ -348,7 +348,7 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             var loadResult = DI.ModuleBuilder.CreateMany(configuration);
             Assert.True(loadResult.IsSuccess);
-            var loadedBuilders = loadResult.Value;
+            var loadedBuilders = loadResult.Unwrap();
 
             // Build all loaded modules
             var loadedModules = new List<IModule>();
@@ -356,7 +356,7 @@ namespace Baubit.DI.Test.ModuleExtensions
             {
                 var buildResult = builder.Build();
                 Assert.True(buildResult.IsSuccess);
-                loadedModules.Add(buildResult.Value);
+                loadedModules.Add(buildResult.Unwrap());
             }
 
             Assert.Equal(2, loadedModules.Count); // Should have 2 modules
@@ -364,7 +364,7 @@ namespace Baubit.DI.Test.ModuleExtensions
             // Step 4: Serialize the loaded modules again
             var secondSerializeResult = loadedModules.SerializeAsJsonObject(options);
             Assert.True(secondSerializeResult.IsSuccess);
-            var secondJson = secondSerializeResult.Value;
+            var secondJson = secondSerializeResult.Unwrap();
 
             // Step 5: Compare JSON strings - they should be identical
             Assert.Equal(firstJson, secondJson);
@@ -386,8 +386,8 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Single(result.Value);
-            Assert.Same(module, result.Value[0]);
+            Assert.Single(result.Unwrap());
+            Assert.Same(module, result.Unwrap()[0]);
         }
 
         [Fact]
@@ -406,10 +406,10 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Equal(3, result.Value.Count);
-            Assert.Same(parentModule, result.Value[0]);
-            Assert.Same(nestedModule1, result.Value[1]);
-            Assert.Same(nestedModule2, result.Value[2]);
+            Assert.Equal(3, result.Unwrap().Count);
+            Assert.Same(parentModule, result.Unwrap()[0]);
+            Assert.Same(nestedModule1, result.Unwrap()[1]);
+            Assert.Same(nestedModule2, result.Unwrap()[2]);
         }
 
         [Fact]
@@ -428,10 +428,10 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Equal(3, result.Value.Count);
-            Assert.Same(topModule, result.Value[0]);
-            Assert.Same(middleModule, result.Value[1]);
-            Assert.Same(deepestModule, result.Value[2]);
+            Assert.Equal(3, result.Unwrap().Count);
+            Assert.Same(topModule, result.Unwrap()[0]);
+            Assert.Same(middleModule, result.Unwrap()[1]);
+            Assert.Same(deepestModule, result.Unwrap()[2]);
         }
 
         [Fact]
@@ -495,7 +495,7 @@ namespace Baubit.DI.Test.ModuleExtensions
 
             // Assert - exercises the baubitModuleAttr == null branch (lines 152-156 in ModuleExtensions)
             Assert.True(result.IsSuccess);
-            Assert.Equal("{}", result.Value);
+            Assert.Equal("{}", result.Unwrap());
         }
 
         #endregion

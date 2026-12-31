@@ -75,7 +75,7 @@ namespace Baubit.DI
                                                                .WithAdditionalConfigurations(additionalConfigurations)
                                                                .Build()
                                                                .ThrowIfFailed()
-                                                               .Value;
+                                                               .Unwrap();
             }
             else
             {

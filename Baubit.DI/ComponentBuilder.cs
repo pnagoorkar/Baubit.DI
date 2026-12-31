@@ -1,5 +1,5 @@
 ﻿using Baubit.Configuration;
-using FluentResults;
+using Baubit.Traceability;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -30,7 +30,7 @@ namespace Baubit.DI
         /// <returns>A result containing the new builder instance.</returns>
         public static Result<ComponentBuilder> CreateNew()
         {
-            return new ComponentBuilder();
+            return Result.Ok(new ComponentBuilder());
         }
 
 

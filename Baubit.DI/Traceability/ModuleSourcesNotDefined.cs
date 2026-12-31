@@ -9,7 +9,7 @@ namespace Baubit.DI.Traceability
     /// This reason is returned when the configuration does not contain a "moduleSources" section
     /// for defining modules from external configuration sources.
     /// </remarks>
-    public class ModuleSourcesNotDefined : AReason
+    public class ModuleSourcesNotDefined : Reason
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="ModuleSourcesNotDefined"/> class.

@@ -1,5 +1,4 @@
 ﻿using Baubit.Traceability;
-using FluentResults;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -72,7 +71,7 @@ namespace Baubit.DI
             }
             LoadModules(configuration, modules);
 
-            Modules.AddRange(modules.SelectMany(module => module.TryFlatten().ThrowIfFailed().Value));
+            Modules.AddRange(modules.SelectMany(module => module.TryFlatten().ThrowIfFailed().Unwrap()));
         }
 
         /// <summary>
@@ -83,7 +82,7 @@ namespace Baubit.DI
         private void LoadModules(IConfiguration configuration, List<IModule> modules)
         {
             ModuleBuilder.CreateMany(configuration)
-                         .Bind(moduleBuilders => Result.Try(() => modules.AddRange(moduleBuilders.Select(moduleBuilder => moduleBuilder.Build().ThrowIfFailed().Value))));
+                         .Bind(moduleBuilders => Result.Try(() => modules.AddRange(moduleBuilders.Select(moduleBuilder => moduleBuilder.Build().ThrowIfFailed().Unwrap()))));
         }
 
         /// <summary>

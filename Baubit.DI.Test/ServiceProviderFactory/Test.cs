@@ -1,5 +1,5 @@
 ﻿using Baubit.DI.Test.ServiceProviderFactory.Setup;
-using FluentResults;
+using Baubit.Traceability;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -100,7 +100,7 @@ namespace Baubit.DI.Test.ServiceProviderFactory
             // Arrange
             var configuration = Baubit.Configuration.ConfigurationBuilder.CreateNew()
                 .Bind(cb => cb.WithEmbeddedJsonResources(configFile))
-                .Bind(cb => cb.Build()).Value;
+                .Bind(cb => cb.Build()).Unwrap();
 
             var factory = new Baubit.DI.ServiceProviderFactory(configuration, []);
 

@@ -1,4 +1,4 @@
-﻿using FluentResults;
+﻿using Baubit.Traceability;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MsConfigurationBuilder = Microsoft.Extensions.Configuration.ConfigurationBuilder;
@@ -429,7 +429,7 @@ namespace Baubit.DI.Test.Module
 
             Assert.True(moduleBuildResult.IsSuccess);
 
-            var module = moduleBuildResult.Value;
+            var module = moduleBuildResult.Unwrap();
 
             // Assert
             Assert.Single(module.NestedModules);

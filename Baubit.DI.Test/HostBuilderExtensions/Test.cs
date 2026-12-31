@@ -1,5 +1,5 @@
 using Baubit.DI.Test.ServiceProviderFactory.Setup;
-using FluentResults;
+using Baubit.Traceability;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -55,7 +55,7 @@ namespace Baubit.DI.Test.HostBuilderExtensions
         {
             var cfg = Baubit.Configuration.ConfigurationBuilder.CreateNew()
                 .Bind(cb => cb.WithEmbeddedJsonResources(configFile))
-                .Bind(cb => cb.Build()).Value;
+                .Bind(cb => cb.Build()).Unwrap();
 
             var builder = Host.CreateApplicationBuilder();
 
@@ -77,7 +77,7 @@ namespace Baubit.DI.Test.HostBuilderExtensions
                         .Build()));
 
             Assert.True(result.IsSuccess);
-            Assert.NotNull(result.Value.Services.GetService<MyComponent>());
+            Assert.NotNull(result.Unwrap().Services.GetService<MyComponent>());
         }
 
         [Fact]
@@ -105,7 +105,7 @@ namespace Baubit.DI.Test.HostBuilderExtensions
 
             Assert.True(componentResult.IsSuccess);
 
-            using var component = componentResult.Value;
+            using var component = componentResult.Unwrap();
 
             var host = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings())
                            .WithDefaultServiceProviderFactory(components: [component])
@@ -169,7 +169,7 @@ namespace Baubit.DI.Test.HostBuilderExtensions
         {
             var cfg = Baubit.Configuration.ConfigurationBuilder.CreateNew()
                 .Bind(cb => cb.WithEmbeddedJsonResources(configFile))
-                .Bind(cb => cb.Build()).Value;
+                .Bind(cb => cb.Build()).Unwrap();
 
             var componentResult = Baubit.DI.ComponentBuilder.CreateNew()
                 .Bind(b => b.WithModule<TestModule, TestConfiguration>(
@@ -179,7 +179,7 @@ namespace Baubit.DI.Test.HostBuilderExtensions
 
             Assert.True(componentResult.IsSuccess);
 
-            using var component = componentResult.Value;
+            using var component = componentResult.Unwrap();
 
             var host = Host.CreateApplicationBuilder()
                            .WithDefaultServiceProviderFactory(

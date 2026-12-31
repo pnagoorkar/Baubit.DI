@@ -9,7 +9,7 @@ namespace Baubit.DI.Traceability
     /// This reason is returned when the configuration does not contain a "modules" section
     /// for defining nested modules inline.
     /// </remarks>
-    public class ModulesNotDefined : AReason
+    public class ModulesNotDefined : Reason
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="ModulesNotDefined"/> class.

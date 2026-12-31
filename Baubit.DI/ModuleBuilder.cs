@@ -1,7 +1,6 @@
 ﻿using Baubit.Configuration;
 using Baubit.DI.Traceability;
 using Baubit.Traceability;
-using FluentResults;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.Collections.Generic;
@@ -101,13 +100,13 @@ namespace Baubit.DI
         private static IEnumerable<ModuleBuilder> CreateBuildersFromDirectModules(IConfiguration configuration)
         {
             var sections = GetModulesSectionOrDefault(configuration).ValueOrDefault?.GetChildren() ?? Enumerable.Empty<IConfigurationSection>();
-            return sections.Select(section => CreateNew(section).ThrowIfFailed().Value);
+            return sections.Select(section => CreateNew(section).ThrowIfFailed().Unwrap());
         }
 
         private static IEnumerable<ModuleBuilder> CreateBuildersFromModuleSources(IConfiguration configuration)
         {
             var sections = GetModuleSourcesSectionOrDefault(configuration).ValueOrDefault?.GetChildren() ?? Enumerable.Empty<IConfigurationSection>();
-            return sections.Select(section => CreateBuilderFromSource(section).ThrowIfFailed().Value);
+            return sections.Select(section => CreateBuilderFromSource(section).ThrowIfFailed().Unwrap());
         }
 
         private static Result<ModuleBuilder> CreateBuilderFromSource(IConfigurationSection sourceSection)
@@ -170,7 +169,7 @@ namespace Baubit.DI
 
         private Result FailIfDisposed()
         {
-            return Result.FailIf(disposedValue, new Error("Builder has been disposed"))
+            return Result.FailIf(disposedValue, new DefaultError("Builder has been disposed"))
                 .AddReasonIfFailed(new ModuleBuilderDisposed());
         }
 
@@ -299,7 +298,7 @@ namespace Baubit.DI
         public Result<ModuleBuilder<TModule, TConfiguration>> WithNestedModulesFrom(IConfiguration configuration)
         {
             return CreateMany(configuration)
-                .Bind(builders => Result.Try(() => builders.Select(b => b.Build().ThrowIfFailed().Value)))
+                .Bind(builders => Result.Try(() => builders.Select(b => b.Build().ThrowIfFailed().Unwrap())))
                 .Bind(modules => WithNestedModules(modules.ToArray()));
         }
 

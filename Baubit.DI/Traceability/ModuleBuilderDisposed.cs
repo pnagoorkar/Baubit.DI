@@ -8,7 +8,7 @@ namespace Baubit.DI.Traceability
     /// <remarks>
     /// This reason is added to a failed result when attempting to build a module after the builder has been disposed.
     /// </remarks>
-    public class ModuleBuilderDisposed : AReason
+    public class ModuleBuilderDisposed : Reason
     {
     }
 }
