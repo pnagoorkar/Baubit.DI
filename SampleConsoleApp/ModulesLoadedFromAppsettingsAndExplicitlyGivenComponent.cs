@@ -48,7 +48,7 @@ class LoggerModule : Module<LoggerModuleConfiguration>
 
 class LoggerComponent : Component
 {
-    protected override FluentResults.Result<ComponentBuilder> Build(ComponentBuilder builder)
+    protected override Baubit.Traceability.Result<ComponentBuilder> Build(ComponentBuilder builder)
     {
         return builder.WithModule<LoggerModule, LoggerModuleConfiguration>(config =>
         {

@@ -1,6 +1,5 @@
 ﻿using Baubit.Reflection;
 using Baubit.Traceability;
-using FluentResults;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -83,7 +82,7 @@ namespace Baubit.DI
                                          return Encoding.UTF8.GetString(stream.ToArray());
                                      }))
                                      .ThrowIfFailed()
-                                     .Value;
+                                     .Unwrap();
                     }
                 }
             });
@@ -117,7 +116,7 @@ namespace Baubit.DI
                                          return Encoding.UTF8.GetString(stream.ToArray());
                                      }))
                                      .ThrowIfFailed()
-                                     .Value;
+                                     .Unwrap();
                     }
                 }
             });

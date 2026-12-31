@@ -1,5 +1,4 @@
 ﻿using Baubit.Traceability;
-using FluentResults;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,7 +23,7 @@ namespace Baubit.DI
         /// </summary>
         protected Component()
         {
-            componentBuilder = ComponentBuilder.CreateNew().ThrowIfFailed().Value;
+            componentBuilder = ComponentBuilder.CreateNew().ThrowIfFailed().Unwrap();
         }
 
         /// <summary>
@@ -38,7 +37,7 @@ namespace Baubit.DI
         {
             if (modules == null)
             {
-                modules = Build(componentBuilder).Build().ThrowIfFailed().Value.ToList();
+                modules = Build(componentBuilder).Build().ThrowIfFailed().Unwrap().ToList();
             }
             return modules.GetEnumerator();
         }

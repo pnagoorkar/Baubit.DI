@@ -8,7 +8,7 @@ namespace Baubit.DI.Traceability
     /// <remarks>
     /// This reason is returned when the configuration does not contain a root module definition.
     /// </remarks>
-    public class RootModuleNotDefined : AReason
+    public class RootModuleNotDefined : Reason
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="RootModuleNotDefined"/> class.

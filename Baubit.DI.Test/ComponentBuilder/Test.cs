@@ -20,14 +20,14 @@ namespace Baubit.DI.Test.ComponentBuilder
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.NotNull(result.Value);
+            Assert.NotNull(result.Unwrap());
         }
 
         [Fact]
         public void WithModule_ConfigurationBuilder_AddsModule()
         {
             // Arrange
-            var configBuilder = Baubit.Configuration.ConfigurationBuilder<TestConfiguration>.CreateNew().Value;
+            var configBuilder = Baubit.Configuration.ConfigurationBuilder<TestConfiguration>.CreateNew().Unwrap();
 
             // Act
             var result = DI.ComponentBuilder.CreateNew()
@@ -36,7 +36,7 @@ namespace Baubit.DI.Test.ComponentBuilder
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Single(result.Value);
+            Assert.Single(result.Unwrap());
         }
 
         [Fact]
@@ -49,7 +49,7 @@ namespace Baubit.DI.Test.ComponentBuilder
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Single(result.Value);
+            Assert.Single(result.Unwrap());
         }
 
         [Fact]
@@ -62,7 +62,7 @@ namespace Baubit.DI.Test.ComponentBuilder
 
             // Assert
             Assert.True(result.IsSuccess);
-            var module = result.Value.First() as TestModule;
+            var module = result.Unwrap().First() as TestModule;
             Assert.NotNull(module);
             Assert.Equal("override_value", module.Configuration.Value);
         }
@@ -78,14 +78,14 @@ namespace Baubit.DI.Test.ComponentBuilder
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Equal(2, result.Value.Count());
+            Assert.Equal(2, result.Unwrap().Count());
         }
 
         [Fact]
         public void Dispose_DisposesBuilder()
         {
             // Arrange
-            var builder = DI.ComponentBuilder.CreateNew().Value;
+            var builder = DI.ComponentBuilder.CreateNew().Unwrap();
 
             // Act & Assert - should not throw
             builder.Dispose();
@@ -95,7 +95,7 @@ namespace Baubit.DI.Test.ComponentBuilder
         public void Dispose_CalledTwice_DoesNotThrow()
         {
             // Arrange
-            var builder = DI.ComponentBuilder.CreateNew().Value;
+            var builder = DI.ComponentBuilder.CreateNew().Unwrap();
 
             // Act & Assert - should not throw
             builder.Dispose();
@@ -110,7 +110,7 @@ namespace Baubit.DI.Test.ComponentBuilder
         public void Extension_WithModule_ConfigurationBuilder_AddsModule()
         {
             // Arrange
-            var configBuilder = Baubit.Configuration.ConfigurationBuilder<TestConfiguration>.CreateNew().Value;
+            var configBuilder = Baubit.Configuration.ConfigurationBuilder<TestConfiguration>.CreateNew().Unwrap();
 
             // Act
             var result = DI.ComponentBuilder.CreateNew()
@@ -119,7 +119,7 @@ namespace Baubit.DI.Test.ComponentBuilder
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Single(result.Value);
+            Assert.Single(result.Unwrap());
         }
 
         [Fact]
@@ -132,7 +132,7 @@ namespace Baubit.DI.Test.ComponentBuilder
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Single(result.Value);
+            Assert.Single(result.Unwrap());
         }
 
         [Fact]
@@ -145,7 +145,7 @@ namespace Baubit.DI.Test.ComponentBuilder
 
             // Assert
             Assert.True(result.IsSuccess);
-            var module = result.Value.First() as TestModule;
+            var module = result.Unwrap().First() as TestModule;
             Assert.NotNull(module);
             Assert.Equal("test", module.Configuration.Value);
         }
@@ -244,7 +244,7 @@ namespace Baubit.DI.Test.ComponentBuilder
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Equal(2, result.Value.Count());
+            Assert.Equal(2, result.Unwrap().Count());
         }
 
         [Fact]
@@ -260,7 +260,7 @@ namespace Baubit.DI.Test.ComponentBuilder
 
             // Assert
             Assert.True(result.IsSuccess);
-            Assert.Equal(2, result.Value.Count());
+            Assert.Equal(2, result.Unwrap().Count());
         }
 
         #endregion
@@ -277,7 +277,7 @@ namespace Baubit.DI.Test.ComponentBuilder
 
             Assert.True(result.IsSuccess);
 
-            System.Collections.IEnumerable enumerable = result.Value;
+            System.Collections.IEnumerable enumerable = result.Unwrap();
 
             // Act
             var enumerator = enumerable.GetEnumerator();
@@ -300,7 +300,7 @@ namespace Baubit.DI.Test.ComponentBuilder
                 .Build();
 
             Assert.True(result.IsSuccess);
-            var component = result.Value;
+            var component = result.Unwrap();
 
             // Act
             component.Dispose();
@@ -318,7 +318,7 @@ namespace Baubit.DI.Test.ComponentBuilder
                 .Build();
 
             Assert.True(result.IsSuccess);
-            var component = result.Value;
+            var component = result.Unwrap();
 
             // Act & Assert - should not throw
             component.Dispose();

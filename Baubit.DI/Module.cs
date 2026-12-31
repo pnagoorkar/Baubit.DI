@@ -1,6 +1,5 @@
 ﻿using Baubit.Configuration;
 using Baubit.Traceability;
-using FluentResults;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.Generic;
@@ -118,15 +117,15 @@ namespace Baubit.DI
         /// default values if the source does not provide one.</returns>
         private static TConfiguration BuildConfiguration(IConfiguration configuration)
         {
-            return configuration.Get<TConfiguration>() ?? ConfigurationBuilder<TConfiguration>.CreateNew().Bind(cb => cb.Build()).Value;
+            return configuration.Get<TConfiguration>() ?? ConfigurationBuilder<TConfiguration>.CreateNew().Bind(cb => cb.Build()).Unwrap();
         }
 
         private static List<IModule> LoadNestedModules(IConfiguration configuration)
         {
             return ModuleBuilder.CreateMany(configuration)
-                                .Bind(moduleBuilders => Result.Try(() => moduleBuilders.Select(module => module.Build().ThrowIfFailed().Value).ToList()))
+                                .Bind(moduleBuilders => Result.Try(() => moduleBuilders.Select(module => module.Build().ThrowIfFailed().Unwrap()).ToList()))
                                 .ThrowIfFailed()
-                                .Value;
+                                .Unwrap();
         }
     }
 }
